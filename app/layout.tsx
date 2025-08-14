@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { TokenProvider } from "@/context/token-prodiver";
+import { Header } from "@/components/header";
+import { Toaster } from "@/components/ui/sonner";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SWRConfig } from "swr";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,9 +32,27 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
       >
-        {children}
+        <SWRConfig
+          value={{
+            revalidateIfStale: false,
+            revalidateOnFocus: false,
+            revalidateOnMount: true,
+            revalidateOnReconnect: false,
+          }}
+        >
+          <TokenProvider>
+            <SidebarProvider>
+              <AppSidebar />
+              <div className="w-full">
+                <Header />
+                {children}
+              </div>
+            </SidebarProvider>
+          </TokenProvider>
+          <Toaster position="top-center" richColors />
+        </SWRConfig>
       </body>
     </html>
   );
